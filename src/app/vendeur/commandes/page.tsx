@@ -91,7 +91,7 @@ export default function SellerOrdersPage() {
     const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
     const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
-        const targetOrder = orders.find((o) => o.id === orderId);
+        const targetOrder = orders.find((o) => o._id === orderId);
         if (!targetOrder) {
             console.warn("Tentative de modification d'une commande inexistante ou inaccessible.");
             return;
@@ -110,7 +110,7 @@ export default function SellerOrdersPage() {
         // Mise à jour Optimiste (UI)
         setOrders((prevOrders) =>
             prevOrders.map((o) =>
-                o.id === orderId ? { ...o, status: newStatus } : o
+                o._id === orderId ? { ...o, status: newStatus } : o
             )
         );
 
@@ -125,7 +125,7 @@ export default function SellerOrdersPage() {
 
             setOrders((prevOrders) =>
                 prevOrders.map((o) =>
-                    o.id === orderId ? { ...o, status: prevStatus } : o
+                    o._id === orderId ? { ...o, status: prevStatus } : o
                 )
             );
 
@@ -221,7 +221,7 @@ export default function SellerOrdersPage() {
                         }
                             return (
                                 <div
-                                    key={order.id}
+                                    key={order._id}
                                     className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden"
                                 >
                                     {/* Header de la carte */}
@@ -325,7 +325,7 @@ export default function SellerOrdersPage() {
                                                 <select
                                                     value={order.status}
                                                     // AJOUT DE: as OrderStatus
-                                                    onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                                                    onChange={(e) => handleStatusChange(order._id, e.target.value as OrderStatus)}
                                                     className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
                                                 >
                                                     {allowedStatuses.map((s) => (

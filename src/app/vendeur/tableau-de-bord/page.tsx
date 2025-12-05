@@ -16,15 +16,29 @@ import {
     ArrowRight,
     TrendingUp,
     Store,
-    Lightbulb, LucideIcon
+    Lightbulb,
+    CheckCircle,
+    Truck,
+    AlertTriangle,
+    Box,
+    BarChart3
 } from 'lucide-react';
 import {formatPrice} from "@/utils/format";
 
 interface Stats {
     totalProducts: number;
+    activeProducts?: number;
+    draftProducts?: number;
+    lowStock?: number;
+    outOfStock?: number;
     totalOrders: number;
     pendingOrders: number;
+    confirmedOrders?: number;
+    processingOrders?: number;
+    shippedOrders?: number;
+    deliveredOrders?: number;
     totalRevenue: number;
+    deliveryRate?: number;
 }
 
 export default function SellerDashboard() {
@@ -34,11 +48,21 @@ export default function SellerDashboard() {
 
     const [stats, setStats] = useState<Stats>({
         totalProducts: 0,
+        activeProducts: 0,
+        draftProducts: 0,
+        lowStock: 0,
+        outOfStock: 0,
         totalOrders: 0,
         pendingOrders: 0,
+        confirmedOrders: 0,
+        processingOrders: 0,
+        shippedOrders: 0,
+        deliveredOrders: 0,
         totalRevenue: 0,
+        deliveryRate: 0,
     });
     const [loading, setLoading] = useState(true);
+
 
     useEffect(() => {
         if (!isAuthenticated || !user?.isSeller) {
@@ -48,14 +72,26 @@ export default function SellerDashboard() {
 
         const fetchStats = async () => {
             try {
-                const productsRes = await apiClient.get('/products/stats');
-                const ordersRes = await apiClient.get('/orders/stats');
+                const productsRes = await apiClient.get('/products/my-stats');
+                const ordersRes = await apiClient.get('/orders/my-stats');
 
                 setStats({
-                    totalProducts: productsRes.data.data.totalProducts,
-                    totalOrders: ordersRes.data.data.totalOrders,
-                    pendingOrders: ordersRes.data.data.pendingOrders,
-                    totalRevenue: ordersRes.data.data.totalRevenue,
+                    // Stats produits
+                    totalProducts: productsRes.data.data.totalProducts || 0,
+                    activeProducts: productsRes.data.data.activeProducts || 0,
+                    draftProducts: productsRes.data.data.draftProducts || 0,
+                    lowStock: productsRes.data.data.lowStock || 0,
+                    outOfStock: productsRes.data.data.outOfStock || 0,
+
+                    // Stats commandes
+                    totalOrders: ordersRes.data.data.totalOrders || 0,
+                    pendingOrders: ordersRes.data.data.pendingOrders || 0,
+                    confirmedOrders: ordersRes.data.data.confirmedOrders || 0,
+                    processingOrders: ordersRes.data.data.processingOrders || 0,
+                    shippedOrders: ordersRes.data.data.shippedOrders || 0,
+                    deliveredOrders: ordersRes.data.data.deliveredOrders || 0,
+                    totalRevenue: ordersRes.data.data.totalRevenue || 0,
+                    deliveryRate: ordersRes.data.data.deliveryRate || 0,
                 });
             } catch (error) {
                 console.error('Erreur lors du chargement des statistiques:', error);
@@ -68,13 +104,13 @@ export default function SellerDashboard() {
     }, [isAuthenticated, user, router]);
 
 
-    // SKELETON LOADER (Meilleure UX que le texte "Chargement...")
+    // SKELETON LOADER
     if (loading) {
         return (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
                 <div className="h-12 w-1/3 bg-gray-200 rounded-lg animate-pulse" />
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {[1, 2, 3, 4].map((i) => (
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                         <div key={i} className="h-40 bg-gray-100 rounded-xl animate-pulse" />
                     ))}
                 </div>
@@ -87,7 +123,7 @@ export default function SellerDashboard() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
                 <SellerNav />
 
-                {/* Header Section with Glassmorphism feel */}
+                {/* Header Section */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -105,40 +141,134 @@ export default function SellerDashboard() {
                     </div>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <StatCard
-                        title="Produits en ligne"
-                        value={stats.totalProducts}
-                        icon={Package}
-                        color="blue"
-                        href="/vendeur/produits"
-                        linkText="Gérer l'inventaire"
-                    />
-                    <StatCard
-                        title="Total Commandes"
-                        value={stats.totalOrders}
-                        icon={ShoppingBag}
-                        color="indigo"
-                        href="/vendeur/commandes"
-                        linkText="Historique complet"
-                    />
-                    <StatCard
-                        title="En attente"
-                        value={stats.pendingOrders}
-                        icon={Clock}
-                        color="orange"
-                        isWarning={stats.pendingOrders > 0}
-                        href="/vendeur/commandes?status=pending"
-                        linkText="Traiter maintenant"
-                    />
-                    <StatCard
-                        title="Chiffre d'affaires"
-                        value={formatPrice(stats.totalRevenue)}
-                        icon={DollarSign}
-                        color="emerald"
-                        subtext="Ce mois-ci"
-                    />
+                {/* Section: Vue d'ensemble */}
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 text-indigo-600" />
+                        Vue d&rsquo;ensemble
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <StatCard
+                            title="Produits en ligne"
+                            value={stats.totalProducts}
+                            icon={Package}
+                            color="blue"
+                            href="/vendeur/produits"
+                            linkText="Gérer l'inventaire"
+                        />
+                        <StatCard
+                            title="Total Commandes"
+                            value={stats.totalOrders}
+                            icon={ShoppingBag}
+                            color="indigo"
+                            href="/vendeur/commandes"
+                            linkText="Historique complet"
+                        />
+                        <StatCard
+                            title="Chiffre d'affaires"
+                            value={Number(stats?.totalRevenue ?? 0)}
+                            icon={DollarSign}
+                            color="emerald"
+                            subtext="Commandes livrées"
+                            isCurrency={true}
+                        />
+                        <StatCard
+                            title="Taux de livraison"
+                            value={Number(stats?.deliveryRate??0)}
+                            icon={CheckCircle}
+                            color="emerald"
+                            subtext="Performance de livraison"
+                            isPercentage={true}
+                        />
+                    </div>
+                </div>
+
+                {/* Section: Commandes */}
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <ShoppingBag className="w-5 h-5 text-indigo-600" />
+                        État des commandes
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <StatCard
+                            title="En attente"
+                            value={stats.pendingOrders}
+                            icon={Clock}
+                            color="orange"
+                            isWarning={stats.pendingOrders > 0}
+                            href="/vendeur/commandes?status=pending"
+                            linkText="Traiter maintenant"
+                        />
+
+                        <StatCard
+                            title="Confirmées"
+                            value={Number(stats?.confirmedOrders ?? 0)}
+                            icon={CheckCircle}
+                            color="blue"
+                            href="/vendeur/commandes?status=confirmed"
+                            linkText="Voir détails"
+                        />
+                        <StatCard
+                            title="En préparation"
+                            value={Number(stats?.processingOrders ?? 0)}
+                            icon={Box}
+                            color="indigo"
+                            href="/vendeur/commandes?status=processing"
+                            linkText="Voir détails"
+                        />
+                        <StatCard
+                            title="Expédiées"
+                            value={Number(stats?.shippedOrders ?? 0)}
+                            icon={Truck}
+                            color="blue"
+                            href="/vendeur/commandes?status=shipped"
+                            linkText="Suivre"
+                        />
+                    </div>
+                </div>
+
+                {/* Section: Inventaire */}
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <Package className="w-5 h-5 text-indigo-600" />
+                        Inventaire
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <StatCard
+                            title="Produits actifs"
+                            value={Number(stats?.activeProducts ?? 0)}
+                            icon={CheckCircle}
+                            color="emerald"
+                            href="/vendeur/produits?status=active"
+                            linkText="Voir la liste"
+                        />
+                        <StatCard
+                            title="Brouillons"
+                            value={Number(stats?.draftProducts ?? 0)}
+                            icon={Package}
+                            color="blue"
+                            href="/vendeur/produits?status=draft"
+                            linkText="Finaliser"
+                        />
+                        <StatCard
+                            title="Stock faible"
+                            value={Number(stats?.lowStock ?? 0)}
+                            icon={AlertTriangle}
+                            color="orange"
+                            isWarning={Number(stats?.lowStock ?? 0) > 0}
+                            href="/vendeur/produits?stock=low"
+                            linkText="Réapprovisionner"
+                        />
+                        <StatCard
+                            title="Rupture de stock"
+                            value={Number(stats?.outOfStock ?? 0)}
+                            icon={AlertTriangle}
+                            color="orange"
+                            isWarning={Number(stats?.outOfStock ?? 0) > 0}
+                            href="/vendeur/produits?stock=out"
+                            linkText="Action requise"
+                        />
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -165,6 +295,13 @@ export default function SellerDashboard() {
                                 color="indigo"
                             />
                             <ActionCard
+                                href="/vendeur/produits"
+                                icon={Package}
+                                title="Gérer l'inventaire"
+                                description="Mettez à jour vos stocks et vos prix."
+                                color="blue"
+                            />
+                            <ActionCard
                                 href="/profil"
                                 icon={Settings}
                                 title="Paramètres boutique"
@@ -188,6 +325,37 @@ export default function SellerDashboard() {
                                 Ajoutez des produits avec des images haute résolution et des descriptions détaillées. Les fiches complètes convertissent 40% mieux.
                             </p>
                         </div>
+
+                        {/* Alertes */}
+                        {(stats.pendingOrders > 0 || Number(stats?.lowStock ?? 0) > 0 || Number(stats?.outOfStock ?? 0) > 0) && (
+                            <div className="space-y-3">
+                                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                                    <AlertTriangle className="w-4 h-4 text-orange-500" />
+                                    Alertes
+                                </h3>
+                                {stats.pendingOrders > 0 && (
+                                    <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                                        <p className="text-sm text-orange-900">
+                                            <span className="font-semibold">{stats.pendingOrders}</span> commande(s) en attente de traitement
+                                        </p>
+                                    </div>
+                                )}
+                                {Number(stats?.lowStock ?? 0) > 0 && (
+                                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                                        <p className="text-sm text-yellow-900">
+                                            <span className="font-semibold">{stats.lowStock}</span> produit(s) en stock faible
+                                        </p>
+                                    </div>
+                                )}
+                                {Number(stats?.outOfStock ?? 0)> 0 && (
+                                    <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                                        <p className="text-sm text-red-900">
+                                            <span className="font-semibold">{stats.outOfStock}</span> produit(s) en rupture de stock
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -195,20 +363,22 @@ export default function SellerDashboard() {
     );
 }
 
-// --- Composants UI Réutilisables (Design System Local) ---
+// --- Composants UI Réutilisables ---
 
 interface StatCardProps {
     title: string;
-    value: number | string;
-    icon: LucideIcon;
+    value: number;
+    icon: any;
     color: 'blue' | 'indigo' | 'orange' | 'emerald';
     href?: string;
     linkText?: string;
     isWarning?: boolean;
     subtext?: string;
+    isCurrency?: boolean;
+    isPercentage?: boolean;
 }
 
-function StatCard({ title, value, icon: Icon, color, href, linkText, isWarning, subtext }: StatCardProps) {
+function StatCard({ title, value, icon: Icon, color, href, linkText, isWarning, subtext,isCurrency,isPercentage }: StatCardProps) {
     const colorStyles = {
         blue: 'bg-blue-50 text-blue-600',
         indigo: 'bg-indigo-50 text-indigo-600',
@@ -222,7 +392,11 @@ function StatCard({ title, value, icon: Icon, color, href, linkText, isWarning, 
                 <div>
                     <p className="text-slate-500 text-sm font-medium">{title}</p>
                     <h3 className={`text-2xl font-bold mt-1 ${isWarning ? 'text-orange-600' : 'text-slate-900'}`}>
-                        {value}
+                        {isCurrency
+                            ? formatPrice(value)
+                            : isPercentage
+                                ? `${value}%`
+                                : value}
                     </h3>
                 </div>
                 <div className={`p-3 rounded-xl ${colorStyles[color]}`}>
@@ -247,7 +421,7 @@ function StatCard({ title, value, icon: Icon, color, href, linkText, isWarning, 
 
 interface ActionCardProps {
     href: string;
-    icon: LucideIcon;
+    icon: any;
     title: string;
     description: string;
     color: 'blue' | 'indigo' | 'slate';

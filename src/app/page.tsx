@@ -2,13 +2,30 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion'; // Animation d'entrée
-import { ArrowRight, Store, AlertCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import {
+    ArrowRight,
+    Store,
+    AlertCircle,
+    ShoppingBag,
+    Truck,
+    Shield,
+    Star,
+    Zap,
+    TrendingUp,
+    Package,
+    Users
+} from 'lucide-react';
 import apiClient from '@/lib/api/client';
+import { useAuthStore } from '@/store/authStore';
 import { Product } from '@/types';
 import {ProductCard, ProductSkeleton} from "@/components/common/ProductCard";
 
 export default function Home() {
+    const router = useRouter();
+    const { user, isAuthenticated } = useAuthStore();
+
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -17,7 +34,7 @@ export default function Home() {
         setLoading(true);
         setError(null);
         try {
-            const response = await apiClient.get('/products?limit=6');
+            const response = await apiClient.get('/products?limit=8&status=active');
             setProducts(response.data.data.products || []);
         } catch (err) {
             console.error(err);
@@ -31,119 +48,301 @@ export default function Home() {
         fetchProducts();
     }, []);
 
+    // Déterminer les boutons CTA en fonction du statut utilisateur
+    const getHeroCTA = () => {
+        if (!isAuthenticated) {
+            return (
+                <>
+                    <Link
+                        href="/catalogue"
+                        className="inline-flex items-center justify-center bg-white text-blue-700 px-8 py-4 rounded-full font-bold shadow-lg hover:bg-blue-50 hover:scale-105 transition-all duration-200"
+                    >
+                        <ShoppingBag className="w-5 h-5 mr-2" />
+                        Explorer le catalogue
+                    </Link>
+                    <Link
+                        href="/inscription"
+                        className="inline-flex items-center justify-center border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-all duration-200"
+                    >
+                        Créer un compte
+                    </Link>
+                </>
+            );
+        }
+
+        if (user?.isSeller) {
+            return (
+                <>
+                    <Link
+                        href="/vendeur/tableau-de-bord"
+                        className="inline-flex items-center justify-center bg-white text-blue-700 px-8 py-4 rounded-full font-bold shadow-lg hover:bg-blue-50 hover:scale-105 transition-all duration-200"
+                    >
+                        <Store className="w-5 h-5 mr-2" />
+                        Mon tableau de bord
+                    </Link>
+                    <Link
+                        href="/catalogue"
+                        className="inline-flex items-center justify-center border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-all duration-200"
+                    >
+                        Voir le catalogue
+                    </Link>
+                </>
+            );
+        }
+
+        return (
+            <>
+                <Link
+                    href="/catalogue"
+                    className="inline-flex items-center justify-center bg-white text-blue-700 px-8 py-4 rounded-full font-bold shadow-lg hover:bg-blue-50 hover:scale-105 transition-all duration-200"
+                >
+                    <ShoppingBag className="w-5 h-5 mr-2" />
+                    Découvrir les produits
+                </Link>
+                <Link
+                    href="/panier"
+                    className="inline-flex items-center justify-center border-2 border-white/30 bg-white/10 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-all duration-200"
+                >
+                    Mon panier
+                </Link>
+            </>
+        );
+    };
+
     return (
-        <main className="min-h-screen bg-gray-50">
-            <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-16">
+        <main className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+            <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-20">
 
-                <section className="relative overflow-hidden bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-3xl shadow-2xl p-8 md:p-16 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-8 isolate">
-                    {/* Background Pattern décoratif (SVG optionnel) */}
-                    <div className="absolute top-0 right-0 -z-10 opacity-10">
-                        <svg width="400" height="400" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                            <path fill="#FFFFFF" d="M44.7,-76.4C58.9,-69.2,71.8,-59.1,81.6,-46.6C91.4,-34.1,98.1,-19.2,95.8,-5.3C93.5,8.6,82.2,21.5,70.9,32.3C59.6,43.1,48.3,51.8,36.4,58.6C24.5,65.4,12.1,70.3,-0.6,71.3C-13.3,72.3,-26.9,69.4,-38.3,62.1C-49.7,54.8,-58.9,43.1,-66.1,30.3C-73.3,17.5,-78.5,3.6,-77.1,-9.8C-75.7,-23.2,-67.7,-36.1,-56.6,-45.8C-45.5,-55.5,-31.3,-62,-17.4,-67.3C-3.5,-72.6,10.1,-76.7,24.7,-78.3L44.7,-76.4Z" transform="translate(100 100)" />
-                        </svg>
+                {/* Hero Section - Amélioré */}
+                <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 text-white rounded-3xl shadow-2xl isolate">
+                    {/* Animated Background Blobs */}
+                    <div className="absolute inset-0 overflow-hidden">
+                        <div className="absolute -top-40 -right-40 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl animate-pulse"></div>
+                        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
                     </div>
 
-                    <div className="max-w-xl space-y-6">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-                            Le meilleur du e-commerce, <span className="text-blue-200">livré chez vous.</span>
-                        </h1>
-                        <p className="text-lg md:text-xl text-blue-100/90 font-light">
-                            Découvrez notre sélection exclusive de produits de qualité à des prix imbattables.
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-4 pt-2">
-                            <Link
-                                href="/categories"
-                                className="inline-flex items-center justify-center bg-white text-blue-700 px-8 py-4 rounded-full font-bold shadow-lg hover:bg-blue-50 hover:scale-105 transition-all duration-200"
-                            >
-                                Explorer le catalogue
-                            </Link>
-                            <Link
-                                href="/inscription"
-                                className="inline-flex items-center justify-center border border-blue-300/30 bg-blue-800/20 backdrop-blur-sm text-white px-8 py-4 rounded-full font-semibold hover:bg-blue-700/40 transition-all duration-200"
-                            >
-                                Créer un compte
-                            </Link>
-                        </div>
-                    </div>
-                    {/* Image Hero (Optionnelle) */}
-                    <div className="hidden md:block relative w-80 h-80 lg:w-96 lg:h-96">
-                        {/* Placeholder pour une image hero, ex:  */}
-                        <div className="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+                    <div className="relative z-10 p-8 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12">
+                        <motion.div
+                            className="max-w-2xl space-y-6 text-center md:text-left"
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6 }}
+                        >
+                            {isAuthenticated && (
+                                <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium">
+                                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                    Bienvenue, {user?.firstName || 'Utilisateur'} !
+                                </div>
+                            )}
+
+                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                                {isAuthenticated && user?.isSeller
+                                    ? "Gérez votre boutique en toute simplicité"
+                                    : "Découvrez l'excellence du e-commerce"
+                                }
+                            </h1>
+
+                            <p className="text-lg md:text-xl text-blue-100/90 font-light leading-relaxed">
+                                {isAuthenticated && user?.isSeller
+                                    ? "Accédez à vos statistiques, gérez vos produits et suivez vos commandes en temps réel."
+                                    : "Des milliers de produits de qualité, livrés rapidement et en toute sécurité chez vous."
+                                }
+                            </p>
+
+                            <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                                {getHeroCTA()}
+                            </div>
+                        </motion.div>
+
+                        {/* Hero Illustration */}
+                        <motion.div
+                            className="hidden md:block relative"
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.6, delay: 0.2 }}
+                        >
+                            <div className="relative w-80 h-80 lg:w-96 lg:h-96">
+                                <div className="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full blur-3xl opacity-30 animate-pulse"></div>
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <ShoppingBag className="w-48 h-48 text-white/20" />
+                                </div>
+                            </div>
+                        </motion.div>
                     </div>
                 </section>
 
-                {/* 2. Products Section */}
+                {/* Features Section */}
                 <section>
-                    <div className="flex items-center justify-between mb-8">
-                        <h2 className="text-3xl font-bold text-gray-900">Produits en vedette</h2>
-                        <Link href="/catalogue" className="text-blue-600 font-medium hover:text-blue-700 flex items-center gap-1 group">
-                            Tout voir <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform"/>
+                    <motion.div
+                        className="text-center mb-12"
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                    >
+                        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                            Pourquoi nous choisir ?
+                        </h2>
+                        <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+                            Une expérience d'achat unique, pensée pour votre confort
+                        </p>
+                    </motion.div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {[
+                            { icon: Truck, title: "Livraison rapide", desc: "Recevez vos commandes en 24-48h", color: "blue" },
+                            { icon: Shield, title: "Paiement sécurisé", desc: "Transactions protégées à 100%", color: "green" },
+                            { icon: Star, title: "Qualité garantie", desc: "Produits certifiés et authentiques", color: "yellow" },
+                            { icon: Zap, title: "Support 24/7", desc: "Une équipe à votre écoute", color: "purple" }
+                        ].map((feature, index) => (
+                            <motion.div
+                                key={feature.title}
+                                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.1 }}
+                            >
+                                <div className={`w-14 h-14 rounded-xl bg-${feature.color}-50 flex items-center justify-center mb-4`}>
+                                    <feature.icon className={`w-7 h-7 text-${feature.color}-600`} />
+                                </div>
+                                <h3 className="font-bold text-gray-900 text-lg mb-2">{feature.title}</h3>
+                                <p className="text-gray-600 text-sm">{feature.desc}</p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Products Section - Amélioré */}
+                <section>
+                    <div className="flex items-center justify-between mb-10">
+                        <div>
+                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Produits en vedette</h2>
+                            <p className="text-gray-600">Découvrez notre sélection du moment</p>
+                        </div>
+                        <Link
+                            href="/catalogue"
+                            className="hidden sm:flex items-center gap-2 text-blue-600 font-semibold hover:text-blue-700 group transition-colors"
+                        >
+                            Tout voir
+                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform"/>
                         </Link>
                     </div>
 
-                    {/* Gestion des états : Loading, Error, Empty, Success */}
                     {error ? (
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center text-red-700 flex flex-col items-center gap-2">
-                            <AlertCircle size={32} />
-                            <p>{error}</p>
+                        <motion.div
+                            className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center"
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                        >
+                            <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                            <p className="text-red-700 font-medium mb-4">{error}</p>
                             <button
                                 onClick={fetchProducts}
-                                className="text-sm underline font-semibold hover:text-red-800"
+                                className="bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors"
                             >
                                 Réessayer
                             </button>
-                        </div>
+                        </motion.div>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                             {loading
-                                ? Array.from({ length: 6 }).map((_, i) => <ProductSkeleton key={i} />)
+                                ? Array.from({ length: 8 }).map((_, i) => <ProductSkeleton key={i} />)
                                 : products.length > 0
                                     ? products.map((product, index) => (
-                                        // Animation d'entrée progressive (stagger effect)
                                         <motion.div
                                             key={product._id}
                                             initial={{ opacity: 0, y: 20 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.3, delay: index * 0.1 }}
+                                            transition={{ duration: 0.4, delay: index * 0.05 }}
                                         >
                                             <ProductCard product={product} />
                                         </motion.div>
                                     ))
                                     : (
-                                        <div className="col-span-full py-12 text-center bg-white rounded-xl shadow-sm border border-gray-100">
-                                            <p className="text-gray-500 text-lg">Aucun produit disponible pour le moment.</p>
+                                        <div className="col-span-full py-16 text-center bg-white rounded-2xl shadow-sm border border-gray-100">
+                                            <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                                            <p className="text-gray-500 text-lg font-medium">Aucun produit disponible pour le moment.</p>
                                         </div>
                                     )
                             }
                         </div>
                     )}
-                </section>
 
-                {/* 3. CTA Section */}
-                <section className="relative bg-gray-900 rounded-2xl overflow-hidden p-8 md:p-12 text-center lg:text-left lg:flex items-center justify-between gap-12">
-                    <div className="relative z-10 max-w-2xl">
-                        <div className="inline-flex items-center gap-2 bg-green-900/50 border border-green-700 text-green-300 px-3 py-1 rounded-full text-sm font-medium mb-4">
-                            <Store size={16} /> Espace Vendeur
-                        </div>
-                        <h2 className="text-3xl font-bold text-white mb-4">
-                            Développez votre business avec nous
-                        </h2>
-                        <p className="text-gray-400 text-lg mb-8 leading-relaxed">
-                            Rejoignez plus de 10 000 vendeurs. Profitez de nos outils d&rsquo;analyse,
-                            de notre support 24/7 et d&rsquo;une visibilité instantanée auprès de millions de clients.
-                        </p>
+                    <div className="text-center mt-10 sm:hidden">
                         <Link
-                            href="/vendeur/inscription"
-                            className="inline-block bg-green-600 text-white px-8 py-4 rounded-lg font-bold shadow-lg shadow-green-900/20 hover:bg-green-500 transition-all hover:-translate-y-1"
+                            href="/catalogue"
+                            className="inline-flex items-center gap-2 bg-blue-600 text-white px-8 py-4 rounded-full font-semibold hover:bg-blue-700 transition-colors"
                         >
-                            Ouvrir ma boutique gratuitement
+                            Voir tous les produits
+                            <ArrowRight className="w-5 h-5" />
                         </Link>
                     </div>
-                    {/* Illustration abstraite ou icône géante */}
-                    <div className="hidden lg:block text-gray-800 opacity-20 rotate-12">
-                        <Store size={200} />
-                    </div>
                 </section>
+
+                {/* CTA Vendeur - N'afficher que si l'utilisateur n'est pas déjà vendeur */}
+                {(!isAuthenticated || !user?.isSeller) && (
+                    <section className="relative bg-gradient-to-br from-green-600 to-emerald-700 rounded-3xl overflow-hidden shadow-2xl">
+                        <div className="absolute inset-0 overflow-hidden">
+                            <div className="absolute -top-20 -right-20 w-80 h-80 bg-green-400/30 rounded-full blur-3xl"></div>
+                            <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-emerald-400/30 rounded-full blur-3xl"></div>
+                        </div>
+
+                        <div className="relative z-10 p-8 md:p-16 flex flex-col lg:flex-row items-center justify-between gap-12">
+                            <motion.div
+                                className="max-w-2xl text-center lg:text-left"
+                                initial={{ opacity: 0, x: -30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                            >
+                                <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium mb-6">
+                                    <Store className="w-4 h-4" />
+                                    <span>Espace Vendeur</span>
+                                </div>
+
+                                <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                                    Développez votre business avec nous
+                                </h2>
+
+                                <p className="text-green-50 text-lg mb-8 leading-relaxed">
+                                    Rejoignez notre communauté de vendeurs. Profitez d'outils puissants,
+                                    d'un support dédié et d'une visibilité instantanée auprès de milliers de clients.
+                                </p>
+
+                                <div className="flex flex-wrap gap-6 mb-8">
+                                    {[
+                                        { icon: TrendingUp, text: "Augmentez vos ventes" },
+                                        { icon: Users, text: "Audience ciblée" },
+                                        { icon: Shield, text: "Paiements sécurisés" }
+                                    ].map((item) => (
+                                        <div key={item.text} className="flex items-center gap-2 text-white/90">
+                                            <item.icon className="w-5 h-5" />
+                                            <span className="text-sm font-medium">{item.text}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <Link
+                                    href="/vendeur/inscription"
+                                    className="inline-flex items-center gap-2 bg-white text-green-700 px-8 py-4 rounded-full font-bold shadow-xl hover:bg-green-50 hover:scale-105 transition-all duration-200"
+                                >
+                                    <Store className="w-5 h-5" />
+                                    Ouvrir ma boutique gratuitement
+                                </Link>
+                            </motion.div>
+
+                            <motion.div
+                                className="hidden lg:block"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                            >
+                                <div className="relative w-64 h-64">
+                                    <Store className="w-full h-full text-white/20" />
+                                </div>
+                            </motion.div>
+                        </div>
+                    </section>
+                )}
             </div>
         </main>
     );

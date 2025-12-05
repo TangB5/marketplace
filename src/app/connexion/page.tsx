@@ -13,6 +13,7 @@ import {
     LoaderCircle
 } from 'lucide-react';
 import {AnimatePresence, motion} from "framer-motion";
+import {useAuthRedirect} from "@/hooks/useAuthRedirect";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -55,7 +56,15 @@ export default function LoginPage() {
     };
 
     const isSubmitting = isLoading || authIsLoading;
+    const { isChecking } = useAuthRedirect();
 
+    if (isChecking) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <LoaderCircle size={40} className="animate-spin text-blue-600" />
+            </div>
+        );
+    }
     return (
         // Centrage vertical et fond subtil
         <div className="min-h-screen bg-gray-50 flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
@@ -180,7 +189,7 @@ export default function LoginPage() {
                                 href="/inscription"
                                 className="text-blue-600 hover:text-blue-700 font-semibold hover:underline transition-colors"
                             >
-                                S'inscrire maintenant
+                                S&rsquo;inscrire maintenant
                             </Link>
                         </p>
                         <p className="text-gray-600">
